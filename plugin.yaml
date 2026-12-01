@@ -1,0 +1,24 @@
+name: context-lint
+version: "0.1.0"
+description: "Lints the context files Hermes loads into every prompt (AGENTS.md, CLAUDE.md, .hermes.md, .cursorrules, .cursor/rules, SOUL.md) for credentials written into them and for references to files that no longer exist. Read-only: no network, no model calls, no writes."
+author: "Shikhyy"
+license: "MIT"
+homepage: "https://github.com/Shikhyy/hermes-context-lint"
+repository: "https://github.com/Shikhyy/hermes-context-lint"
+requires_hermes: ">=0.23.5"
+
+provides_tools:
+  - context_lint
+
+provides_commands:
+  - context-lint
+
+config_schema:
+  min_severity:
+    type: str
+    default: "warning"
+    description: "Lowest severity reported: info, warning or error. Credentials are errors; references to missing files are warnings."
+  max_findings:
+    type: int
+    default: 100
+    description: "Maximum findings returned per run (1-1000); the summary counts always cover every finding."

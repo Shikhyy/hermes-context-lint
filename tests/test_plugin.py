@@ -56,6 +56,12 @@ class ProjectCase(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         self.base = Path(self._tmp.name)
         self.root = self.base / "proj"
+        # An empty HERMES_HOME for every test. The plugin loaded by load_plugin() is a second package instance that the
+        # patches below do not reach, so without this it would read the developer's real SOUL.md.
+        (self.base / "empty_home").mkdir()
+        env = mock.patch.dict(os.environ, {"HERMES_HOME": str(self.base / "empty_home")})
+        env.start()
+        self.addCleanup(env.stop)
         (self.root / ".git").mkdir(parents=True)
         (self.root / "src").mkdir()
         (self.root / "src" / "app.py").write_text("x = 1\n")

@@ -90,6 +90,10 @@ class TestNotGuessed(RefCase):
         text = "`dist/bundle.js` `node_modules/x/index.js` `build/out.html` `src/data.bin` `src/archive.zip`"
         self.assertEqual(self.paths(text), [])
 
+    def test_a_file_inside_a_named_skill_is_not_a_project_file(self):
+        text = "The checklist is `references/salvage.md` in the `foo-dev` skill.\n\nSee also `references/gone.md`."
+        self.assertEqual(self.paths(text), ["references/gone.md"])  # only the line that does not mention a skill
+
     def test_commands_and_text_with_spaces_are_ignored(self):
         self.assertEqual(self.paths("Run `python src/gone.py --flag` then `cat docs/GONE.md`."), [])
 

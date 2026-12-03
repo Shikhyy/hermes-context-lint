@@ -23,7 +23,9 @@ _GENERATED = frozenset({
     ".cache",
 })
 # Placeholders, globs, commands, and template names such as `tools/your_tool.py` or `examples/foo.py`.
-_NOT_A_PATH = re.compile(r"[<>{}*$|\\\s]|\.\.\.|…|\b(?:your|my)[_-]|example", re.IGNORECASE)
+_SKILL_WORD = re.compile(r"\bskills?\b", re.IGNORECASE)
+_SKILL_FOLDERS = frozenset({"references", "scripts", "templates", "assets"})
+_NOT_A_PATH =re.compile(r"[<>{}*$|\\\s]|\.\.\.|…|\b(?:your|my)[_-]|example", re.IGNORECASE)
 
 
 def _candidate(text: str, allow_bare: bool) -> Optional[str]:
@@ -83,6 +85,8 @@ def reference_findings(text: str, file_dir: Path, root: Path, label: str,
         for path in candidates:
             if not path or path in reported:
                 continue
+            if _SKILL_WORD.search(line) and path.split("/", 1)[0] in _SKILL_FOLDERS:
+                continue  # "references/x.md in the foo skill": a file in a skill, not in this project
             reported.add(path)
             if not _exists(path, file_dir, root, locate):
                 out.append(Finding(label, "CL020", "warning", f"references `{path}`, which does not exist in the "

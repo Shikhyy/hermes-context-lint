@@ -34,13 +34,15 @@ The agent can run the same check as the `context_lint` tool (`path`, `min_severi
   A long random-looking token on the same line still counts.
 - References are checked only in inline code and Markdown links, never in fenced code blocks, never for bare file names
   in prose, never for globs, placeholders, template names (`your_tool.py`), URLs, absolute paths, or folders that are
-  normally generated (`node_modules`, `dist`, `build`, `.venv`, ...). A path counts as found if it exists relative to the
+  normally generated (`node_modules`, `dist`, `build`, `.venv`, ...), nor for a `references/`, `scripts/`,
+  `templates/` or `assets/` path on a line that mentions a skill (that file lives in the skill, not the project). A path counts as found if it exists relative to the
   file's folder or any folder above it up to the project root, or if it is the tail of any real project file
   (`store/session.ts` for `apps/desktop/src/store/session.ts`). Only a name that matches nothing is reported.
-- Measured on the 17 `AGENTS.md` files in the Hermes repository (2,625 lines): no CL010 findings, and 3 CL020 findings
-  that were each checked by hand and are genuinely dead (`tools/delegate_tool.py`, referenced twice, and
-  `references/new-skill-pr-salvage.md`). Before the partial-path matching above the same files gave 8 findings, 5 of
-  them false.
+- Measured on the 17 `AGENTS.md` files in the Hermes repository (2,625 lines): no CL010 findings, and 2 CL020 findings
+  that were checked by hand and were genuinely dead: `tools/delegate_tool.py`, referenced three times in two files
+  (fixed upstream in NousResearch/hermes-agent#163303). A third finding, `references/new-skill-pr-salvage.md`, was a
+  false positive (the file lives in an unshipped skill), which the skill-line rule above now handles. Before the
+  partial-path matching the same files gave 8 findings, 5 of them false.
 
 ## Safety
 
